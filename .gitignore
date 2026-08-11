@@ -1,0 +1,25 @@
+# Go
+backend/backend
+backend/backend.exe
+backend/*.exe
+backend/tmp/
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+
+# Ambiente
+.env
+.env.local
+
+# Editores / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Diagramas — artefatos temporários do Mermaid CLI (mantemos apenas os .png finais)
+docs/*.tmp
