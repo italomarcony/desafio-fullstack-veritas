@@ -3,6 +3,9 @@ backend/backend
 backend/backend.exe
 backend/*.exe
 backend/tmp/
+backend/tasks.json
+backend/tasks.json.tmp
+backend/*.tmp
 
 # Node / Vite
 frontend/node_modules/
