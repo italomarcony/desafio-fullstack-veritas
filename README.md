@@ -74,6 +74,7 @@ PORT=8081 ./backend.exe
 ```bash
 cd frontend
 npm install
+npm run build
 npm run dev
 ```
 
