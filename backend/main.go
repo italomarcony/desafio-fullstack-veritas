@@ -6,10 +6,12 @@ import (
 	"os"
 )
 
-func main() {
-	store := NewMemoryStore()
+// NewRouter monta o roteador completo da aplicação (rotas + middlewares),
+// a partir de um Store. É usado tanto por main() quanto pelos testes,
+// garantindo que ambos exercitem exatamente o mesmo comportamento de
+// roteamento e middleware.
+func NewRouter(store Store) http.Handler {
 	handler := NewHandler(store)
-
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /tasks", handler.ListTasks)
@@ -22,6 +24,13 @@ func main() {
 	app = CORSMiddleware(app)
 	app = LoggingMiddleware(app)
 	app = RecoveryMiddleware(app)
+
+	return app
+}
+
+func main() {
+	store := NewMemoryStore()
+	app := NewRouter(store)
 
 	port := os.Getenv("PORT")
 	if port == "" {
