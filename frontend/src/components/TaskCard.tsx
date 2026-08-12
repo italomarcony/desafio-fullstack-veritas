@@ -1,3 +1,4 @@
+import { useDraggable } from '@dnd-kit/react';
 import type { Task, TaskStatus } from '../types/task';
 
 interface TaskCardProps {
@@ -5,40 +6,46 @@ interface TaskCardProps {
   currentStatus: TaskStatus;
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
-  onMove: (task: Task, newStatus: TaskStatus) => void;
 }
 
-const STATUS_LABELS: Record<TaskStatus, string> = {
-  todo: 'A Fazer',
-  in_progress: 'Em Progresso',
-  done: 'Concluídas',
-};
-
-const STATUS_ORDER: TaskStatus[] = ['todo', 'in_progress', 'done'];
-
-function TaskCard({ task, currentStatus, onEdit, onDelete, onMove }: TaskCardProps) {
-  const otherStatuses = STATUS_ORDER.filter((s) => s !== currentStatus);
+function TaskCard({
+  task,
+  currentStatus,
+  onEdit,
+  onDelete,
+}: TaskCardProps) {
+  const { ref } = useDraggable({
+    id: task.id,
+    data: {
+      taskId: task.id,
+      status: task.status,
+    },
+  });
 
   return (
-    <article className="task-card">
+    <article
+      ref={ref}
+      className={`task-card task-card-${currentStatus}`}
+      aria-label={`Tarefa: ${task.title}. Arraste o card para mover entre colunas.`}
+    >
+      <span className="sr-only">
+        Esta tarefa pode ser arrastada para outra coluna.
+      </span>
+
       <h3 className="task-card-title">{task.title}</h3>
-      {task.description && <p className="task-card-description">{task.description}</p>}
+
+      {task.description && (
+        <p className="task-card-description">{task.description}</p>
+      )}
 
       <div className="task-card-actions">
-        <button type="button" onClick={() => onEdit(task)} aria-label={`Editar tarefa ${task.title}`}>
+        <button
+          type="button"
+          onClick={() => onEdit(task)}
+          aria-label={`Editar tarefa ${task.title}`}
+        >
           Editar
         </button>
-
-        {otherStatuses.map((status) => (
-          <button
-            key={status}
-            type="button"
-            onClick={() => onMove(task, status)}
-            aria-label={`Mover ${task.title} para ${STATUS_LABELS[status]}`}
-          >
-            Mover para {STATUS_LABELS[status]}
-          </button>
-        ))}
 
         <button
           type="button"

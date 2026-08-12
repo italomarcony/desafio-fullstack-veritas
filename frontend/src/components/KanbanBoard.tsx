@@ -1,11 +1,17 @@
 import { useState } from 'react';
+import { DragDropProvider } from '@dnd-kit/react';
 import { useTasks } from '../hooks/useTasks';
 import KanbanColumn from './KanbanColumn';
 import Modal from './Modal';
 import TaskForm from './TaskForm';
 import Loading from './Loading';
 import ErrorMessage from './ErrorMessage';
-import type { Task, TaskStatus, CreateTaskInput, UpdateTaskInput } from '../types/task';
+import type {
+  Task,
+  TaskStatus,
+  CreateTaskInput,
+  UpdateTaskInput,
+} from '../types/task';
 
 const COLUMNS: { status: TaskStatus; title: string }[] = [
   { status: 'todo', title: 'A Fazer' },
@@ -14,7 +20,16 @@ const COLUMNS: { status: TaskStatus; title: string }[] = [
 ];
 
 function KanbanBoard() {
-  const { tasks, loading, error, createTask, updateTask, deleteTask, refresh } = useTasks();
+  const {
+    tasks,
+    loading,
+    error,
+    createTask,
+    updateTask,
+    deleteTask,
+    refresh,
+  } = useTasks();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -34,18 +49,22 @@ function KanbanBoard() {
     setEditingTask(null);
   }
 
-  async function handleSubmit(data: CreateTaskInput | UpdateTaskInput) {
+  async function handleSubmit(
+    data: CreateTaskInput | UpdateTaskInput,
+  ) {
     setIsSubmitting(true);
+
     try {
       if (editingTask) {
         await updateTask(editingTask.id, data as UpdateTaskInput);
       } else {
         await createTask(data as CreateTaskInput);
       }
+
       handleCloseModal();
     } catch {
-      // erro já foi registrado no estado global pelo hook useTasks;
-      // mantemos o modal aberto para o usuário corrigir e tentar de novo.
+      // O erro já foi armazenado pelo hook useTasks.
+      // O modal permanece aberto para nova tentativa.
     } finally {
       setIsSubmitting(false);
     }
@@ -55,12 +74,15 @@ function KanbanBoard() {
     const confirmed = window.confirm(
       `Excluir a tarefa "${task.title}"? Essa ação não pode ser desfeita.`,
     );
-    if (!confirmed) return;
+
+    if (!confirmed) {
+      return;
+    }
 
     try {
       await deleteTask(task.id);
     } catch {
-      // erro tratado via ErrorMessage, que lê o estado global do hook.
+      // O erro já foi armazenado pelo hook useTasks.
     }
   }
 
@@ -72,52 +94,91 @@ function KanbanBoard() {
         status: newStatus,
       });
     } catch {
-      // erro tratado via ErrorMessage.
+      // O erro já foi armazenado pelo hook useTasks.
     }
   }
 
   return (
-    <div className="kanban-board">
-      <header className="kanban-header">
-        <h1>Mini Kanban de Tarefas</h1>
-        <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
-          Nova tarefa
-        </button>
-      </header>
+    <DragDropProvider
+      onDragEnd={(event) => {
+        if (event.canceled) {
+          return;
+        }
 
-      {error && <ErrorMessage message={error} onRetry={refresh} />}
+        const sourceId = event.operation.source?.id;
+        const targetId = event.operation.target?.id;
 
-      {loading ? (
-        <Loading />
-      ) : (
-        <div className="kanban-columns">
-          {COLUMNS.map((column) => (
-            <KanbanColumn
-              key={column.status}
-              title={column.title}
-              status={column.status}
-              tasks={tasks.filter((t) => t.status === column.status)}
-              onEdit={handleOpenEdit}
-              onDelete={handleDelete}
-              onMove={handleMove}
-            />
-          ))}
-        </div>
-      )}
+        if (!sourceId || !targetId) {
+          return;
+        }
 
-      <Modal
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        title={editingTask ? 'Editar tarefa' : 'Nova tarefa'}
-      >
-        <TaskForm
-          initialTask={editingTask}
-          onSubmit={handleSubmit}
-          onCancel={handleCloseModal}
-          isSubmitting={isSubmitting}
-        />
-      </Modal>
-    </div>
+        const task = tasks.find((item) => item.id === sourceId);
+
+        if (!task || typeof targetId !== 'string') {
+          return;
+        }
+
+        const targetStatus = targetId.replace('column-', '') as TaskStatus;
+
+        const isValidStatus = COLUMNS.some(
+          (column) => column.status === targetStatus,
+        );
+
+        if (!isValidStatus || task.status === targetStatus) {
+          return;
+        }
+
+        void handleMove(task, targetStatus);
+      }}
+    >
+      <div className="kanban-board">
+        <header className="kanban-header">
+          <h1>Mini Kanban de Tarefas</h1>
+
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleOpenCreate}
+          >
+            Nova tarefa
+          </button>
+        </header>
+
+        {error && <ErrorMessage message={error} onRetry={refresh} />}
+
+        {loading ? (
+          <Loading />
+        ) : (
+          <div className="kanban-columns">
+            {COLUMNS.map((column) => (
+              <KanbanColumn
+                key={column.status}
+                title={column.title}
+                status={column.status}
+                tasks={tasks.filter(
+                  (task) => task.status === column.status,
+                )}
+                onEdit={handleOpenEdit}
+                onDelete={handleDelete}
+              />
+            ))}
+          </div>
+        )}
+
+        <Modal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          title={editingTask ? 'Editar tarefa' : 'Nova tarefa'}
+        >
+          <TaskForm
+            initialTask={editingTask}
+            onSubmit={handleSubmit}
+            onCancel={handleCloseModal}
+            isSubmitting={isSubmitting}
+          />
+        </Modal>
+      </div>
+    </DragDropProvider>
   );
 }
 
