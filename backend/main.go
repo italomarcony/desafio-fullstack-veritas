@@ -28,8 +28,29 @@ func NewRouter(store Store) http.Handler {
 	return app
 }
 
+func createStore() (Store, error) {
+	storage := os.Getenv("TASKS_STORAGE")
+
+	if storage == "memory" {
+		log.Println("armazenamento em memória habilitado")
+		return NewMemoryStore(), nil
+	}
+
+	filePath := os.Getenv("TASKS_FILE")
+	if filePath == "" {
+		filePath = "tasks.json"
+	}
+
+	log.Printf("armazenamento JSON habilitado: %s", filePath)
+	return NewJSONFileStore(filePath)
+}
+
 func main() {
-	store := NewMemoryStore()
+	store, err := createStore()
+	if err != nil {
+		log.Fatalf("falha ao inicializar armazenamento: %v", err)
+	}
+
 	app := NewRouter(store)
 
 	port := os.Getenv("PORT")
@@ -38,6 +59,7 @@ func main() {
 	}
 
 	log.Printf("servidor rodando em http://localhost:%s", port)
+
 	if err := http.ListenAndServe(":"+port, app); err != nil {
 		log.Fatal(err)
 	}

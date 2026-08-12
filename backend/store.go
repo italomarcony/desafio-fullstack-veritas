@@ -6,9 +6,9 @@ package main
 // uma implementação concreta — isso é o que permite trocar o mecanismo
 // de persistência sem alterar uma linha de handlers.go.
 type Store interface {
-	GetAll(status string) []Task
-	GetByID(id string) (Task, bool)
-	Create(title, description, status string) Task
-	Update(id, title, description, status string) (Task, bool)
-	Delete(id string) bool
+	GetAll(status string) ([]Task, error)
+	GetByID(id string) (Task, bool, error)
+	Create(title, description, status string) (Task, error)
+	Update(id, title, description, status string) (Task, bool, error)
+	Delete(id string) (bool, error)
 }

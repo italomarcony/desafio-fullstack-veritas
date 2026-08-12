@@ -8,9 +8,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// MemoryStore é uma implementação de Store que guarda as tarefas em um
-// mapa na memória do processo. Os dados são perdidos quando o processo
-// termina — isso é intencional para o MVP e documentado no README.
 type MemoryStore struct {
 	mu    sync.RWMutex
 	tasks map[string]Task
@@ -22,39 +19,43 @@ func NewMemoryStore() *MemoryStore {
 	}
 }
 
-func (s *MemoryStore) GetAll(status string) []Task {
+func (s *MemoryStore) GetAll(status string) ([]Task, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
 	result := make([]Task, 0, len(s.tasks))
-	for _, t := range s.tasks {
-		if status == "" || string(t.Status) == status {
-			result = append(result, t)
+
+	for _, task := range s.tasks {
+		if status == "" || string(task.Status) == status {
+			result = append(result, task)
 		}
 	}
 
-	// Ordena por data de criação para que a UI não receba a lista em
-	// ordem aleatória (ordem de mapas em Go não é garantida).
 	sort.Slice(result, func(i, j int) bool {
 		return result[i].CreatedAt.Before(result[j].CreatedAt)
 	})
 
-	return result
+	return result, nil
 }
 
-func (s *MemoryStore) GetByID(id string) (Task, bool) {
+func (s *MemoryStore) GetByID(id string) (Task, bool, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
-	t, ok := s.tasks[id]
-	return t, ok
+	task, ok := s.tasks[id]
+	return task, ok, nil
 }
 
-func (s *MemoryStore) Create(title, description, status string) Task {
+func (s *MemoryStore) Create(
+	title string,
+	description string,
+	status string,
+) (Task, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	now := time.Now().UTC()
+
 	task := Task{
 		ID:          uuid.NewString(),
 		Title:       title,
@@ -65,16 +66,22 @@ func (s *MemoryStore) Create(title, description, status string) Task {
 	}
 
 	s.tasks[task.ID] = task
-	return task
+
+	return task, nil
 }
 
-func (s *MemoryStore) Update(id, title, description, status string) (Task, bool) {
+func (s *MemoryStore) Update(
+	id string,
+	title string,
+	description string,
+	status string,
+) (Task, bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	existing, ok := s.tasks[id]
 	if !ok {
-		return Task{}, false
+		return Task{}, false, nil
 	}
 
 	existing.Title = title
@@ -83,17 +90,19 @@ func (s *MemoryStore) Update(id, title, description, status string) (Task, bool)
 	existing.UpdatedAt = time.Now().UTC()
 
 	s.tasks[id] = existing
-	return existing, true
+
+	return existing, true, nil
 }
 
-func (s *MemoryStore) Delete(id string) bool {
+func (s *MemoryStore) Delete(id string) (bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	if _, ok := s.tasks[id]; !ok {
-		return false
+		return false, nil
 	}
 
 	delete(s.tasks, id)
-	return true
+
+	return true, nil
 }
