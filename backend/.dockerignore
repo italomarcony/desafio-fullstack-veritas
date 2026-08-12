@@ -1,0 +1,7 @@
+backend.exe
+*.exe
+tasks.json
+data/*.json
+.git
+.gitignore
+*_test.go

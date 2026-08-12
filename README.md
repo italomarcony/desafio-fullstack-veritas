@@ -135,6 +135,53 @@ Node.js: 24.19.0
 npm: 11.17.0
 Git: 2.53.0
 ```
+## Como Executar com Docker
+
+Pré-requisitos:
+
+- Docker Desktop instalado e em execução.
+- Docker Compose disponível através do comando `docker compose`.
+
+Na raiz do projeto, execute:
+
+```bash
+docker compose build
+docker compose up -d
+```
+
+Serviços disponíveis:
+
+- Frontend: http://localhost:5173
+- Backend: http://localhost:8080
+- API: http://localhost:8080/tasks
+
+Para verificar os containers:
+
+```bash
+docker compose ps
+```
+
+Para visualizar os logs:
+
+```bash
+docker compose logs -f
+```
+
+Para parar os containers:
+
+```bash
+docker compose down
+```
+
+A persistência das tarefas é mantida no arquivo local:
+
+```text
+backend/data/tasks.json
+```
+
+Esse arquivo é montado no container através de um volume e não é versionado
+pelo Git.
+
 
 ## Como Executar o Backend
 
@@ -568,15 +615,15 @@ PostgreSQL ou outro mecanismo de persistência.
 - Não há paginação em `GET /tasks`.
 - A ordenação das tarefas dentro de cada coluna não é persistida.
 - Os testes automatizados cobrem apenas o backend.
-- Docker e Docker Compose ainda não foram implementados.
 - A acessibilidade está implementada parcialmente.
 - O arquivo JSON ainda não foi substituído por um banco de dados.
+- O ambiente Docker utiliza o arquivo JSON local como armazenamento.
+- O arquivo JSON não é adequado para múltiplas instâncias simultâneas em produção.
 
 ## Melhorias Futuras
 
 - Substituir o arquivo JSON por SQLite ou PostgreSQL.
 - Implementar testes do frontend com Vitest e React Testing Library.
-- Implementar Docker e Docker Compose.
 - Persistir a posição das tarefas dentro de cada coluna.
 - Adicionar autenticação e controle de usuários.
 - Adicionar paginação e ordenação configurável.
@@ -653,8 +700,7 @@ PostgreSQL ou outro mecanismo de persistência.
 | Persistência em arquivo JSON | ✅ Implementado |
 | Drag and drop | ✅ Implementado |
 | Responsividade mobile | ✅ Implementado |
-| Melhorias de acessibilidade | ⚠️ Parcial |
-| Docker e Docker Compose | ❌ Não implementado |
+| Docker e Docker Compose | ✅ Implementado |
 
 ## Licença
 
