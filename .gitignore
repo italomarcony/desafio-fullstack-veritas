@@ -26,3 +26,4 @@ Thumbs.db
 
 # Diagramas — artefatos temporários do Mermaid CLI (mantemos apenas os .png finais)
 docs/*.tmp
+backend/data/tasks.json
