@@ -9,7 +9,6 @@ backend, expondo uma API REST simples e bem documentada.
 
 O fluxo completo de uso (acesso, criação, edição, movimentação e exclusão
 de tarefas) está documentado visualmente em [`docs/user-flow.png`](docs/user-flow.png),
-com o código-fonte do diagrama em [`docs/user-flow.md`](docs/user-flow.md).
 O fluxo de dados entre as camadas está em [`docs/data-flow.png`](docs/data-flow.png).
 
 ## Tecnologias Utilizadas
@@ -39,29 +38,6 @@ O fluxo de dados entre as camadas está em [`docs/data-flow.png`](docs/data-flow
 - Validação de dados tanto no frontend (feedback imediato) quanto no
   backend (fonte de verdade).
 - Filtro de tarefas por status via query string na API (`GET /tasks?status=todo`).
-
-## Estrutura de Pastas
-
-desafio-fullstack-veritas/
-├── backend/ # API REST em Go
-│ ├── go.mod
-│ ├── main.go # inicialização e montagem do router
-│ ├── handlers.go # handlers HTTP das rotas de tarefas
-│ ├── models.go # modelo Task e regras de status
-│ ├── store.go # interface Store (contrato de persistência)
-│ ├── store_memory.go # implementação em memória do Store
-│ ├── middleware.go # CORS, logging e recovery
-│ └── handlers_test.go # testes automatizados do backend
-├── frontend/ # aplicação React + TypeScript
-│ └── src/
-│ ├── types/ # tipos TypeScript do domínio
-│ ├── services/ # serviço de comunicação com a API
-│ ├── hooks/ # hook useTasks (estado centralizado)
-│ └── components/ # componentes visuais do Kanban
-├── docs/ # diagramas de fluxo (PNG)
-├── README.md
-├── .gitignore
-└── docker-compose.yml # (bônus, se implementado)
 
 
 ## Pré-requisitos
@@ -257,9 +233,9 @@ banco de dados, sem exigir alterações na camada de handlers.
 | Bônus | Status |
 |---|---|
 | Testes no backend | ✅ Implementado |
-| Persistência em arquivo JSON | ❌ Em implementação |
-| Drag and drop | ❌ Em implementação |
-| Docker e Docker Compose | ❌ Em implementação |
-| Testes no frontend | ❌ Em implementação |
+| Persistência em arquivo JSON | # Em implementação |
+| Drag and drop | # Em implementação |
+| Docker e Docker Compose | # Em implementação |
+| Testes no frontend | # Em implementação |
 | Melhorias de acessibilidade | ⚠️ Parcial (labels associados, `aria-live`, `role="alert"`, navegação por teclado no modal) |
 | Responsividade mobile | ✅ Implementado (colunas empilham em telas estreitas) |
