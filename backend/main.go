@@ -21,6 +21,7 @@ func main() {
 	var app http.Handler = mux
 	app = CORSMiddleware(app)
 	app = LoggingMiddleware(app)
+	app = RecoveryMiddleware(app)
 
 	port := os.Getenv("PORT")
 	if port == "" {

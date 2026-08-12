@@ -5,9 +5,6 @@ import (
 	"net/http"
 )
 
-// CORSMiddleware libera requisições vindas do frontend local (Vite,
-// porta 5173) e responde a requisições OPTIONS de preflight do browser
-// sem passar para os handlers reais.
 func CORSMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
@@ -23,11 +20,27 @@ func CORSMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-// LoggingMiddleware registra cada requisição recebida no terminal,
-// útil para depuração manual durante o desenvolvimento.
 func LoggingMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		log.Printf("%s %s", r.Method, r.URL.Path)
+		next.ServeHTTP(w, r)
+	})
+}
+
+// RecoveryMiddleware captura qualquer panic que ocorra durante o
+// processamento de uma requisição, evitando que o servidor inteiro
+// caia por causa de um erro inesperado em um único handler. Em caso
+// de panic, responde 500 com uma mensagem genérica e registra o
+// detalhe real apenas no log do servidor (nunca no corpo da resposta,
+// para não expor detalhes internos ao cliente).
+func RecoveryMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if err := recover(); err != nil {
+				log.Printf("panic recuperado: %v", err)
+				writeError(w, http.StatusInternalServerError, "erro interno do servidor")
+			}
+		}()
 		next.ServeHTTP(w, r)
 	})
 }

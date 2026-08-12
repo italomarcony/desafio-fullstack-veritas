@@ -34,7 +34,7 @@ type updateTaskRequest struct {
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload any) {
-	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
 	if payload != nil {
 		json.NewEncoder(w).Encode(payload)
